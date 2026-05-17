@@ -1,0 +1,30 @@
+name: API Tests avec Newman
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+jobs:
+    test-api:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+            uses: actions/checkout@v3
+            - name: Setup Node.js
+            uses: actions/setup-node@v3
+            with:
+                node-version: '18'
+            - name: Installer Newman
+            run: npm install -g newman newman-reporter-htmlextra
+            - name: Exécuter les tests API
+            run: |
+                newman run TP_Auth.json \
+                -e Env_Auth.json \
+                -r cli,htmlextra \
+                --reporter-htmlextra-export rapport.html
+            - name: Upload rapport HTML
+            uses: actions/upload-artifact@v3
+            if: always()
+            with:
+                name: rapport-newman
+                path: rapport.html
